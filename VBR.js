@@ -518,7 +518,7 @@ function finishAssessment(timedOut){
         }))
     };
 
-    fetch("/submit", {
+    fetch("https://vbr-assessment-backend.onrender.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
