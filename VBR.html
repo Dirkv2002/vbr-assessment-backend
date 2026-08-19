@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verbal & Logical Reasoning Assessment</title>
+<link rel="stylesheet" href="VBR.css">
+</head>
+<body>
+
+<!-- ================= TOP BAR (hidden on start page) ================= -->
+<div class="topBar" id="topBar" style="display:none;">
+    <div class="topBarInner">
+        <div class="brand">
+            <span class="brandDot"></span>
+            Verbal & Logical Reasoning Assessment
+        </div>
+        <div class="steps" id="stepIndicator">
+            <div class="step" data-step="0">Details</div>
+            <div class="step" data-step="1">Section 1</div>
+            <div class="step" data-step="2">Section 2</div>
+            <div class="step" data-step="3">Section 3</div>
+            <div class="step" data-step="4">Section 4</div>
+            <div class="step" data-step="5">Done</div>
+        </div>
+    </div>
+</div>
+
+<div class="timerBar" id="timerBar" style="display:none;">
+    <span class="timerLabel">Time Remaining</span>
+    <span id="timer">35:00</span>
+</div>
+
+<!-- ================= PAGE 1: START ================= -->
+<div id="page1" class="page active">
+    <div class="startBox">
+        <div class="startBadge">Company Secretarial Level</div>
+        <h2>Verbal & Logical Reasoning Assessment</h2>
+        <p class="lead">This assessment measures your reasoning, comprehension and communication ability. It is not a personality or psychometric profile test — it looks only at how you reason with written and logical information.</p>
+
+        <div class="infoGrid">
+            <div class="infoCard">
+                <div class="infoNum">4</div>
+                <div class="infoLabel">Sections</div>
+            </div>
+            <div class="infoCard">
+                <div class="infoNum">36</div>
+                <div class="infoLabel">Scored Questions</div>
+            </div>
+            <div class="infoCard">
+                <div class="infoNum">35</div>
+                <div class="infoLabel">Minutes Total</div>
+            </div>
+        </div>
+
+        <div class="whatToExpect">
+            <h4>What to expect</h4>
+            <ul>
+                <li>You'll first complete a short biographical form and consent step.</li>
+                <li>Each section opens with three <b>practice questions</b> — select an answer to instantly see whether it's correct, with a short explanation. These practice questions are not timed and not scored.</li>
+                <li>Once you click <b>Start Section Assessment</b>, a 35-minute overall timer begins. It pauses automatically while you're on a practice screen and resumes exactly where it left off once you start the next section.</li>
+                <li>Answer using only the information given in each passage — do not rely on outside knowledge or assumptions.</li>
+                <li>If the 35-minute timer reaches zero at any point, the assessment will submit automatically with whatever has been answered so far.</li>
+            </ul>
+        </div>
+
+        <button class="startBtn" onclick="goToPage('page2')">Begin</button>
+    </div>
+</div>
+
+<!-- ================= PAGE 2: BIOGRAPHICAL INFO ================= -->
+<div id="page2" class="page">
+    <div class="formBox">
+        <h2>Biographical Information</h2>
+        <p class="subtitle">Please complete the details below before starting the assessment. This information is used only for reporting purposes and does not affect your score.</p>
+
+        <label for="bioName">Name</label>
+        <input type="text" id="bioName" placeholder="First name">
+
+        <label for="bioSurname">Surname</label>
+        <input type="text" id="bioSurname" placeholder="Surname">
+
+        <label for="bioRace">Race</label>
+        <select id="bioRace">
+            <option value="">Select...</option>
+            <option>Black African</option>
+            <option>Coloured</option>
+            <option>Indian/Asian</option>
+            <option>White</option>
+            <option>Other</option>
+            <option>Prefer not to say</option>
+        </select>
+
+        <label for="bioAge">Age</label>
+        <input type="number" id="bioAge" min="16" max="100" placeholder="Age">
+
+        <label for="bioGender">Gender</label>
+        <select id="bioGender">
+            <option value="">Select...</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+            <option>Prefer not to say</option>
+        </select>
+
+        <div class="consentBox">
+            <input type="checkbox" id="consentCheck">
+            <label for="consentCheck">I consent to my responses and biographical information being processed as part of this assessment process, and to the results being shared with the relevant hiring team.</label>
+        </div>
+
+        <p id="bioError" class="errorMsg"></p>
+
+        <button class="startBtn" onclick="submitBio()">Continue</button>
+    </div>
+</div>
+
+<!-- ================= PRACTICE PAGE (reused per section) ================= -->
+<div id="practicePage" class="page">
+    <div class="sectionBox">
+        <div class="sectionTag">Practice — Not Timed, Not Scored</div>
+        <h2 id="practiceTitle"></h2>
+        <p id="practiceInstructions" class="instructions"></p>
+        <p class="practiceHint">Select an option below to see immediately whether it's correct, along with a short explanation. Take your time — this is purely to help you understand how the section is marked.</p>
+        <div id="practiceContent"></div>
+        <button class="startBtn" id="startSectionBtn" onclick="startSectionAssessment()">Start Section Assessment</button>
+    </div>
+</div>
+
+<!-- ================= ASSESSMENT PAGE (reused per section) ================= -->
+<div id="assessmentPage" class="page">
+    <div class="sectionBox">
+        <div class="sectionTag scored">Scored — Timed</div>
+        <h2 id="assessmentTitle"></h2>
+        <p id="assessmentInstructions" class="instructions"></p>
+        <div id="assessmentContent"></div>
+        <button class="startBtn" id="nextSectionBtn" onclick="finishSection()">Next Section</button>
+    </div>
+</div>
+
+<!-- ================= FINAL PAGE ================= -->
+<div id="finalPage" class="page">
+    <div class="startBox">
+        <div class="startBadge">Assessment Complete</div>
+        <h2>Thank You</h2>
+        <p id="finalMsg" class="lead">Thank you for completing the assessment. Your responses have been recorded and submitted.</p>
+    </div>
+</div>
+
+<script src="VBR.js"></script>
+</body>
+</html>
