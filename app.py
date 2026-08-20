@@ -11,9 +11,9 @@ CORS(app)  # allows your GitHub Pages site to call this backend
 # ---------------- CONFIG ----------------
 # These are read from environment variables you set on your hosting
 # platform (Render, etc.) - never hard-code real credentials in this file.
-SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "")
-SENDER_PASSWORD = os.environ.get("SENDER_PASSWORD", "")
-ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "")
+SENDER_EMAIL = os.environ.get("communicare.assessments@gmail.com", "")
+SENDER_PASSWORD = os.environ.get("hskn vjva znxt jsae", "")
+ADMIN_EMAIL = os.environ.get("dvermeulen@communicare.org.za", "")
 
 # ---------------- HOME (health check) ----------------
 @app.route("/")
