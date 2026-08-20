@@ -12,7 +12,7 @@ CORS(app)  # allows your GitHub Pages site to call this backend
 # These are read from environment variables you set on your hosting
 # platform (Render, etc.) - never hard-code real credentials in this file.
 SENDER_EMAIL = os.environ.get("communicare.assessments@gmail.com", "")
-SENDER_PASSWORD = os.environ.get("hskn vjva znxt jsae", "")
+SENDER_PASSWORD = os.environ.get("hsknvjvaznxtjsae", "")
 ADMIN_EMAIL = os.environ.get("dvermeulen@communicare.org.za", "")
 
 # ---------------- HOME (health check) ----------------
