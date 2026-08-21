@@ -12,6 +12,12 @@ let timeLeft = 35 * 60;       // 35 minutes, cumulative across sections
 let timerInterval = null;
 let submitted = false;
 
+/* ---------------- EmailJS config — PASTE YOUR REAL VALUES HERE ---------------- */
+const EMAILJS_SERVICE_ID = "service_e0y5kdk";
+const EMAILJS_TEMPLATE_ID = "template_f152nmt";
+const EMAILJS_PUBLIC_KEY = "du4u5F3BY3t5BEWDw";
+emailjs.init(EMAILJS_PUBLIC_KEY);
+
 /* ---------------- PAGE NAVIGATION ---------------- */
 function goToPage(id){
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
@@ -518,18 +524,94 @@ function finishAssessment(timedOut){
         }))
     };
 
-    fetch("https://vbr-assessment-backend.onrender.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+    /* ---------------- Build the HTML report ---------------- */
+    const overallPct = payload.totalQuestions ? Math.round((payload.totalCorrect / payload.totalQuestions) * 1000)/10 : 0;
+    const minutesUsed = Math.floor(payload.timeUsedSeconds / 60);
+    const secondsUsed = payload.timeUsedSeconds % 60;
+    const submittedAt = new Date().toLocaleString("en-ZA", { day:"2-digit", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit" });
+
+    let sectionRows = "";
+    Object.keys(payload.scoreBySection).forEach(title => {
+        const s = payload.scoreBySection[title];
+        const pct = s.total ? Math.round((s.correct / s.total) * 1000)/10 : 0;
+        sectionRows += `<tr>
+            <td style="padding:8px 12px;border-bottom:1px solid #e3e8f0;">${title}</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #e3e8f0;text-align:center;">${s.correct} / ${s.total}</td>
+            <td style="padding:8px 12px;border-bottom:1px solid #e3e8f0;text-align:center;">${pct}%</td>
+        </tr>`;
+    });
+
+    let detailHtml = "";
+    let currentSection = null;
+    payload.detailedAnswers.forEach(item => {
+        if(item.section !== currentSection){
+            currentSection = item.section;
+            detailHtml += `<h4 style="margin:22px 0 8px;color:#0078d4;">${currentSection}</h4>`;
+        }
+        const badgeColor = item.isCorrect ? "#107c10" : "#c0270f";
+        const badgeText = item.isCorrect ? "Correct" : "Incorrect";
+        detailHtml += `<div style="border:1px solid #e3e8f0;border-radius:8px;padding:12px 14px;margin-bottom:8px;background:#fafafa;">
+            <div style="font-weight:600;margin-bottom:6px;">${item.prompt}</div>
+            <div style="font-size:13px;color:#444;">
+                Candidate answer: <b>${item.given}</b> &nbsp;|&nbsp;
+                Correct answer: <b>${item.correct}</b> &nbsp;
+                <span style="background:${badgeColor};color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;">${badgeText}</span>
+            </div>
+        </div>`;
+    });
+
+    const timeoutNote = payload.timedOut
+        ? `<p style="color:#c0270f;font-weight:600;">⚠ This assessment was auto-submitted because the 35-minute timer reached zero.</p>`
+        : "";
+
+    const reportHtml = `
+    <div style="max-width:800px;margin:auto;background:white;padding:28px;border-radius:12px;font-family:'Segoe UI',Arial,sans-serif;">
+        <h2 style="color:#0078d4;margin-bottom:4px;">Verbal & Logical Reasoning Assessment Report</h2>
+        <p style="color:#888;margin-top:0;">Submitted: ${submittedAt}</p>
+        ${timeoutNote}
+        <hr style="margin:18px 0;border:none;border-top:1px solid #e3e8f0;">
+        <h3 style="margin-bottom:10px;">Candidate Details</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+            <tr><td style="padding:4px 0;color:#666;width:140px;">Name</td><td>${candidate.name}</td></tr>
+            <tr><td style="padding:4px 0;color:#666;">Surname</td><td>${candidate.surname}</td></tr>
+            <tr><td style="padding:4px 0;color:#666;">Race</td><td>${candidate.race}</td></tr>
+            <tr><td style="padding:4px 0;color:#666;">Age</td><td>${candidate.age}</td></tr>
+            <tr><td style="padding:4px 0;color:#666;">Gender</td><td>${candidate.gender}</td></tr>
+        </table>
+        <hr style="margin:18px 0;border:none;border-top:1px solid #e3e8f0;">
+        <h3 style="margin-bottom:10px;">Overall Result</h3>
+        <p style="font-size:15px;">
+            <b>${payload.totalCorrect} / ${payload.totalQuestions}</b> correct (<b>${overallPct}%</b>) &nbsp;|&nbsp;
+            Time used: <b>${minutesUsed}m ${secondsUsed}s</b> of 35m &nbsp;|&nbsp;
+            Time remaining at submission: <b>${payload.timeLeftSeconds}s</b>
+        </p>
+        <h3 style="margin-bottom:10px;">Score by Section</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+            <tr style="background:#f7f9fc;">
+                <th style="padding:8px 12px;text-align:left;">Section</th>
+                <th style="padding:8px 12px;text-align:center;">Correct</th>
+                <th style="padding:8px 12px;text-align:center;">%</th>
+            </tr>
+            ${sectionRows}
+        </table>
+        <h3 style="margin:24px 0 6px;">Question-by-Question Breakdown</h3>
+        ${detailHtml}
+    </div>`;
+
+    const subject = `VBR Assessment Result - ${candidate.name} ${candidate.surname}`;
+
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        report_html: reportHtml,
+        subject: subject
     })
     .then(() => {
         document.getElementById("finalMsg").innerText =
             "Thank you for completing the assessment. Your responses have been recorded and submitted.";
     })
-    .catch(() => {
+    .catch((err) => {
+        console.error("EmailJS error:", err);
         document.getElementById("finalMsg").innerText =
-            "Thank you for completing the assessment. Your responses were recorded locally (no backend connection was available to send the report).";
+            "Thank you for completing the assessment. Your responses were recorded, but the report email could not be sent.";
     })
     .finally(() => {
         goToPage("finalPage");
